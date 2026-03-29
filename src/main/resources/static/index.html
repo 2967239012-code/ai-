@@ -7,6 +7,14 @@
     <link href="https://fastly.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://fastly.jsdelivr.net/npm/vue@3.2.31/dist/vue.global.min.js"></script>
+    <script>
+        // 页面加载前先检查登录状态
+        const token = localStorage.getItem("token");
+        if (!token) {
+            // 未登录，直接跳登录页
+            window.location.replace("/login.html");
+        }
+    </script>
     <style>
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -279,8 +287,12 @@
 
                 try {
                     const response = await fetch(`/chat?message=${encodeURIComponent(userMessage.content)}&memoryId=${memoeryId.value}`, {
-                        signal: controller.signal
-                    });
+    signal: controller.signal,
+    // 👇 这是我给你加的 token 认证
+    headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token")
+    }
+});
 
                     if (!response.ok) {
                         throw new Error(`HTTP error! status: ${response.status}`);
