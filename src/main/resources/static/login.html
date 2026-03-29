@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 400px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5a6fd6;
+        }
+        .toggle {
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            cursor: pointer;
+        }
+        .message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 id="title">用户登录</h2>
+    <div id="message" class="message"></div>
+    <form id="form">
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="username" required placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="password" required placeholder="请输入密码">
+        </div>
+        <div class="form-group" id="phoneGroup" style="display: none;">
+            <label>手机号</label>
+            <input type="tel" id="phone" placeholder="请输入手机号">
+        </div>
+        <button type="submit" id="submitBtn">登录</button>
+    </form>
+    <div class="toggle" id="toggle">
+        还没有账号？点击注册
+    </div>
+</div>
+
+<script>
+    let isLogin = true;
+    const title = document.getElementById('title');
+    const form = document.getElementById('form');
+    const phoneGroup = document.getElementById('phoneGroup');
+    const toggle = document.getElementById('toggle');
+    const submitBtn = document.getElementById('submitBtn');
+    const message = document.getElementById('message');
+
+    toggle.addEventListener('click', () => {
+        isLogin = !isLogin;
+        if (isLogin) {
+            title.textContent = '用户登录';
+            phoneGroup.style.display = 'none';
+            submitBtn.textContent = '登录';
+            toggle.textContent = '还没有账号？点击注册';
+        } else {
+            title.textContent = '用户注册';
+            phoneGroup.style.display = 'block';
+            submitBtn.textContent = '注册';
+            toggle.textContent = '已有账号？点击登录';
+        }
+        message.style.display = 'none';
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const phone = document.getElementById('phone').value;
+
+        const url = isLogin ? '/auth/login' : '/auth/register';
+        const body = isLogin ? { username, password } : { username, password, phone };
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            const data = await response.json();
+            console.log("登录返回：", data);
+
+            if (data.code === 200) {
+                // 登录成功，强制跳转！！！
+                localStorage.setItem('token', data.data.token);
+                alert("登录成功！即将进入系统");
+                window.location.replace("http://localhost:8080/index.html");
+                return;
+            } else {
+                message.className = 'message error';
+                message.textContent = data.message || '操作失败';
+            }
+        } catch (error) {
+            message.className = 'message error';
+            message.textContent = '网络错误，请稍后重试';
+        }
+    });
+</script>
+</body>
+</html>
